@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="FieldBrief is a client-side Web APIs app for live weather, air quality, saved places, and local field notes."
+    />
+    <title>FieldBrief | Client-side Web APIs</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <div class="ambient ambient-two" aria-hidden="true"></div>
+
+    <main class="app-shell">
+      <aside class="sidebar" aria-label="FieldBrief controls">
+        <header class="brand-block">
+          <div>
+            <p class="brand-mark">FieldBrief</p>
+            <p class="brand-line">Know the outdoors. Plan it better.</p>
+          </div>
+          <svg class="grass-mark" viewBox="0 0 120 80" aria-hidden="true">
+            <path
+              d="M6 70h108M60 70c0-23 2-42 4-58M43 70c2-19 11-34 23-47M78 70c-3-17-9-29-20-44M25 70c9-9 16-23 15-42M95 70c-12-12-18-28-16-47"
+            />
+          </svg>
+        </header>
+
+        <section class="control-section">
+          <h2>Find a place</h2>
+          <form class="search-form" id="searchForm">
+            <label class="visually-hidden" for="cityInput">Search city or place</label>
+            <div class="search-row">
+              <span aria-hidden="true" class="input-icon">&#8989;</span>
+              <input
+                id="cityInput"
+                name="city"
+                type="search"
+                autocomplete="off"
+                placeholder="Search city or place"
+              />
+              <button type="submit" aria-label="Search place">Go</button>
+            </div>
+          </form>
+          <button class="location-button" id="locationButton" type="button">
+            <span aria-hidden="true">&#8982;</span>
+            Use current location
+          </button>
+          <p class="status-line" id="statusLine" role="status">Ready for a live briefing.</p>
+        </section>
+
+        <section class="control-section">
+          <div class="section-title-row">
+            <h2>Saved places</h2>
+            <button class="quiet-button" id="savePlaceButton" type="button">Save current</button>
+          </div>
+          <div class="saved-list" id="savedPlaces" aria-live="polite"></div>
+        </section>
+
+        <section class="control-section notebook-panel">
+          <h2>Field notebook</h2>
+          <form id="noteForm" class="note-form">
+            <label class="visually-hidden" for="noteTitle">Note title</label>
+            <input id="noteTitle" type="text" maxlength="44" placeholder="Short title" />
+            <label class="visually-hidden" for="noteText">Note text</label>
+            <textarea
+              id="noteText"
+              rows="4"
+              maxlength="160"
+              placeholder="Add a useful local observation..."
+            ></textarea>
+            <div class="note-actions">
+              <select id="noteTag" aria-label="Note tag">
+                <option value="trip">#trip</option>
+                <option value="commute">#commute</option>
+                <option value="health">#health</option>
+                <option value="photo">#photo</option>
+              </select>
+              <button type="submit">Save note</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="control-section notes-section">
+          <div class="section-title-row">
+            <h2>My notes <span id="noteCount">(0)</span></h2>
+            <button class="quiet-button danger" id="clearNotesButton" type="button">Clear</button>
+          </div>
+          <div class="notes-list" id="notesList"></div>
+        </section>
+      </aside>
+
+      <section class="briefing" aria-label="Live outdoor briefing">
+        <div class="skyline" aria-hidden="true">
+          <div class="sun"></div>
+          <div class="cloud cloud-one"></div>
+          <div class="cloud cloud-two"></div>
+          <div class="ridge ridge-back"></div>
+          <div class="ridge ridge-front"></div>
+        </div>
+
+        <header class="briefing-header">
+          <div>
+            <p class="live-indicator"><span></span> Live briefing</p>
+            <h1 id="placeName">Bengaluru</h1>
+            <p class="handwritten" id="placeMeta">Karnataka, India</p>
+            <p class="updated" id="updatedTime">Updated just now</p>
+          </div>
+          <button class="bookmark-button" id="bookmarkButton" type="button" aria-label="Save this place">
+            &#9734;
+          </button>
+        </header>
+
+        <section class="hero-weather" aria-label="Current weather">
+          <div class="temp-stack">
+            <p class="temperature"><span id="temperature">--</span><sup>&deg;C</sup></p>
+            <p id="conditionText">Loading forecast...</p>
+          </div>
+          <div class="weather-glyph" id="weatherGlyph" aria-hidden="true">&#9788;</div>
+          <div class="quick-stats">
+            <div>
+              <span>Feels</span>
+              <strong id="feelsLike">--&deg;</strong>
+            </div>
+            <div>
+              <span>Humidity</span>
+              <strong id="humidity">--%</strong>
+            </div>
+            <div>
+              <span>Wind</span>
+              <strong id="wind">-- km/h</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="metric-strip" aria-label="Outdoor conditions">
+          <article class="metric-card aqi-card">
+            <span class="metric-label">Air quality</span>
+            <div class="aqi-meter" id="aqiMeter" style="--aqi: 0%"></div>
+            <strong id="aqiValue">--</strong>
+            <p id="aqiLabel">Checking</p>
+            <p id="pmText">PM2.5 unavailable</p>
+          </article>
+          <article class="metric-card">
+            <span class="metric-label">UV index</span>
+            <strong id="uvIndex">--</strong>
+            <p id="uvAdvice">Loading sun advice</p>
+          </article>
+          <article class="metric-card">
+            <span class="metric-label">Sunrise / sunset</span>
+            <strong id="sunTimes">--</strong>
+            <p id="daylightText">Daylight data pending</p>
+          </article>
+          <article class="metric-card">
+            <span class="metric-label">Min / max</span>
+            <strong id="minMax">-- / --</strong>
+            <p id="rainChance">Rain chance unknown</p>
+          </article>
+        </section>
+
+        <section class="hourly-panel" aria-label="Hourly outlook">
+          <div class="section-title-row bright">
+            <h2>Hourly outlook</h2>
+            <span id="timezoneLabel">Local timezone</span>
+          </div>
+          <div class="hourly-list" id="hourlyList"></div>
+        </section>
+
+        <section class="recommendations" aria-label="Field recommendations">
+          <h2>Field recommendations</h2>
+          <div class="recommendation-grid" id="recommendationGrid"></div>
+        </section>
+      </section>
+    </main>
+
+    <template id="savedPlaceTemplate">
+      <button class="saved-place" type="button">
+        <span class="saved-icon" aria-hidden="true">&#8962;</span>
+        <span class="saved-copy">
+          <span class="saved-name"></span>
+          <span class="saved-temp"></span>
+        </span>
+      </button>
+    </template>
+
+    <template id="noteTemplate">
+      <article class="note-card">
+        <div class="note-card-header">
+          <strong></strong>
+          <button type="button" aria-label="Delete note">&times;</button>
+        </div>
+        <p></p>
+        <div class="note-meta">
+          <span class="note-tag"></span>
+          <time></time>
+        </div>
+      </article>
+    </template>
+
+    <script src="script.js"></script>
+  </body>
+</html>
