@@ -55,6 +55,12 @@ Most student submissions stop at "search city, show weather". That is too weak. 
 - saved places and last-viewed memory with no account system
 - recommendation cards that interpret conditions instead of dumping numbers
 
-## Deployment
+## GitHub Pages
 
-This project is static and can be hosted easily on GitHub Pages, Netlify, or Vercel.
+The project is static and includes a GitHub Actions workflow for GitHub Pages deployment. After Pages is enabled for the repository with the source set to GitHub Actions, the site will deploy from every push to `main`.
+
+Expected Pages URL:
+
+```text
+https://alfievarghese.github.io/client_mulearn/
+```
